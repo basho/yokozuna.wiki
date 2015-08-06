@@ -34,16 +34,40 @@ Basho Bench driver run from separate machine, using `load-fruit.config` as descr
 
 ## Baseline Measurements
 
-Baseline measurements were run against the Riak 2.1 branch (as of 8/5/15), starting with an empty Riak database, and using the load-fruit configuration described above.  The throughput and latency summary is illustrated in the following charts:
+Baseline measurements were run against the Riak 2.1 branch (as of 8/5/15), starting with an empty Riak database, and using the load-fruit configuration described above.  This test ran on 2015.08.05 from 16:11-16:58 EDT.
+
+The throughput and latency summary is illustrated in the following charts:
 
 [Baseline Summary](http://fred.dushin.net/basho/2.1-summary.png)
 
 ## Bugfix Measurements
 
-The Riak cluster was stopped, data in the cluster was cleared out, and the `riak_kv` and `yokozuna` applications were modified with the branch versions containing the bug fixes described above.  The throughput and latency summary with these changes is illustrated in the following charts:
+The Riak cluster was stopped, data in the cluster was cleared out, and the `riak_kv` and `yokozuna` applications were modified with the branch versions containing the bug fixes described above.  This test ran on 2015.08.05 from 17:21-19:01 EDT.
+
+The throughput and latency summary with these changes is illustrated in the following charts:
 
 [Bugfix Summary](http://fred.dushin.net/basho/1937-summary.png)
 
 ### Discussion
 
-TODO
+I had Collectd running on these nodes, and here are some measurements taken on node 1.  For these graphs, please ignore the measurements taken at approximately Wed midnight and Wed noon; pay attention only to the measurements taken between 4PM and 7PM.  Note that the baseline measurements were taken from roughly 4-5PM, and the measurements with the patch in place were taken from roughly 5:20-7PM.
+
+The following graph shows the throughput for write once puts, as measured through Riak stats.  Except for a noticeable drop in throughput, the baseline measurements were about 2x the patched measurements:
+
+[Write Once Put Throughput](http://fred.dushin.net/basho/counter-write_once_puts_total-1day.png)
+
+This is expected, because we are not doing any indexing in the baseline case.  So write-once puts are clearly expected to be "fast" in this case (even though they will eventually have a devastating affect on AAE).
+
+The following graph shows the indexing throughput, as measured through Riak.
+
+[Search Index Throughput](http://fred.dushin.net/basho/gauge-search_index_throughput_one-1day.png)
+
+As expected, we only hit the indexing code with the patch installed, so no stats were generated for indexing in the baseline case.
+
+And here are the latency measurements:
+
+[Search Index Latency Histogram](http://fred.dushin.net/basho/histogram-search_index_latency-1day.png)
+
+Again, the only time we see any measurements for search index is when the patch is applied.
+
+TODO GC stats
